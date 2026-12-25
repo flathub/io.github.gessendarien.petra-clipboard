@@ -16,6 +16,7 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
 cleanup:
   - /include
+  - /lib/cmake
   - /lib/pkgconfig
   - /share/man
   - /share/doc
@@ -30,9 +31,17 @@ modules:
       - type: archive
         url: https://www.x.org/archive/individual/lib/libXtst-1.2.4.tar.gz
         sha256: 01366506aeb033f6dffca5326af85f670746b0cabbfd092aabefb046cf48c445
+        x-checker-data:
+          type: anitya
+          project-id: 1794
+          stable-only: true
+          url-template: https://www.x.org/archive/individual/lib/libXtst-$version.tar.gz
   - name: xdotool
     buildsystem: autotools
     no-autogen: true
+    # xdotool has no ./configure script; its Makefile defaults PREFIX?=/usr/local
+    # and links with -rpath $(INSTALLLIB), so PREFIX=${FLATPAK_DEST} is required
+    # at build time as well as install time to keep RPATH=/app/lib (verified up to v4.20260303.1).
     make-args:
       - PREFIX=${FLATPAK_DEST}
     make-install-args:
@@ -41,6 +50,32 @@ modules:
       - type: archive
         url: https://github.com/jordansissel/xdotool/archive/refs/tags/v3.20211022.1.tar.gz
         sha256: 82b15a944a5e82fee15e0f6116bd9f642bc3d0bb6989fc0ca5ad9dfe35de0847
+        x-checker-data:
+          type: anitya
+          project-id: 8648
+          stable-only: true
+          url-template: https://github.com/jordansissel/xdotool/archive/refs/tags/v$version.tar.gz
+  - name: zxing-cpp
+    buildsystem: cmake-ninja
+    builddir: true
+    subdir: core
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DZXING_READERS=ON
+      - -DZXING_WRITERS=OFF
+      - -DZXING_C_API=ON
+    sources:
+      - type: archive
+        url: https://github.com/zxing-cpp/zxing-cpp/archive/refs/tags/v2.3.0.tar.gz
+        sha256: 64e4139103fdbc57752698ee15b5f0b0f7af9a0331ecbdc492047e0772c417ba
+        x-checker-data:
+          type: anitya
+          project-id: 101246
+          stable-only: true
+          versions:
+            '<': '3.0.0'
+          url-template: https://github.com/zxing-cpp/zxing-cpp/archive/refs/tags/v$version.tar.gz
   - name: petra
     buildsystem: autotools
     no-autogen: true
@@ -49,4 +84,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/gessendarien/petra-clipboard.git
-        commit: 33e50b4f0a02c89acf31f94d3290972101b228a1
+        tag: 0.1.5
+        commit: 04ebc43f832b459de9d9a6b35074a3e68185abfe
+        x-checker-data:
+          type: git
+          tag-pattern: ^(\d+\.\d+\.\d+)$
