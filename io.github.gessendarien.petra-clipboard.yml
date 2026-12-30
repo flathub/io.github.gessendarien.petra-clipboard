@@ -84,8 +84,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/gessendarien/petra-clipboard.git
-        tag: 0.1.5
-        commit: cad988c425c955010a6f416e46f3909b305216cb
+        tag: 0.1.6
+        commit: 4aa24615be2395319269ef2ca5952ee775c75fcb
         x-checker-data:
           type: git
           tag-pattern: ^(\d+\.\d+\.\d+)$
